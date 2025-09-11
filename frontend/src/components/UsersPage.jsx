@@ -38,18 +38,18 @@ export default function UsersPage() {
     }
   }
 
-  async function handleUpdate(id, patch) {
-    setBusyId(id);
-    setError("");
-    try {
-      const updated = await updateUser(id, patch);
-      setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusyId(null);
-    }
-  }
+   async function handleUpdate(id, patch) {
+     setBusyId(id);
+     setError("");
+     try {
+       const updated = await updateUser(id, patch);
+       setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
+     } catch (e) {
+       setError(e.message);
+     } finally {
+       setBusyId(null);
+     }
+   }
 
   async function handleDelete(id) {
     if (!confirm("Excluir este usuário?")) return;
@@ -64,6 +64,8 @@ export default function UsersPage() {
       setBusyId(null);
     }
   }
+
+  
 
   return (
     <main style={{ fontFamily: "system-ui, sans-serif", padding: 24, maxWidth: 720, margin: "0 auto" }}>

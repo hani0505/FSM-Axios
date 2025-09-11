@@ -1,21 +1,53 @@
 import { useState, useEffect } from "react";
 import { ModalComponent } from "./ModalComponent";
 import { AddPost } from "./AddPosts";
-import { listarPost } from "../services/post";
+import { listarPosts, updatePost, deletePost } from "../services/post";
 
-export default function UserItem({ user, onUpdate, onDelete, busy }) {
+export default function UserItem({ user, onUpdate, onDelete,  busy }) {
   const [editing, setEditing] = useState(false);
   const [edit, setEdit] = useState({
     name: user.name ?? "",
     email: user.email ?? "",
   });
   const [posts, setPosts] = useState([]); // sempre inicializa vazio
+  //const [busyId, setBusyId] = useState(null); // controla salvar/excluir por item
+  const [error, setError] = useState("");
+
+
+  async function handleUpdatePost(id, patch) {
+      //setBusyId(id);
+      setError("");
+      try {
+        const updated = await updatePost(id, patch);
+        setPosts((prev) => prev.map((p) => (p.id === id ? updated : p)));
+      } catch (e) {
+        setError(e.message);
+      }
+      // } finally {
+      //   setBusyId(null);
+      // }
+    }
+
+  async function handleDeletePost(id) {
+      if (!confirm("Excluir este post?")) return;
+      //setBusyId(id);
+      setError("");
+      try {
+        await deletePost(id);
+        setPosts((prev) => prev.filter((p) => p.id !== id));
+      } catch (e) {
+        setError(e.message);
+      }
+      // } finally {
+      //   setBusyId(null);
+      // }
+    }
 
   // carregar posts do usuário ao montar
   useEffect(() => {
     async function loadPosts() {
       try {
-        const data = await listarPost(); // busca todos os posts
+        const data = await listarPosts(); // busca todos os posts
         const userPosts = data.filter((p) => p.authorId === user.id); // filtra só desse user
         setPosts(userPosts);
       } catch (err) {
@@ -54,6 +86,11 @@ export default function UserItem({ user, onUpdate, onDelete, busy }) {
         gap: 8,
       }}
     >
+      {error && (
+        <div style={{ margin: "12px 0", padding: 12, background: "#ffe9e9", border: "1px solid #ffcccc", borderRadius: 8 }}>
+          <strong>Erro:</strong> {error}
+        </div>
+      )}
       {!editing ? (
         <>
           <div>
@@ -74,7 +111,7 @@ export default function UserItem({ user, onUpdate, onDelete, busy }) {
             </button>
 
             {/* Modal mostrando os posts do usuário */}
-            <ModalComponent posts={posts} />
+            <ModalComponent onUpdate={handleUpdatePost} onDelete={handleDeletePost} posts={posts} />
 
             {/* Componente para adicionar post */}
             <AddPost userId={user.id} onCreated={handlePostCreated} />
