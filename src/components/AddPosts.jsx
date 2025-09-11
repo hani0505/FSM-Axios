@@ -18,9 +18,9 @@ const style = {
   p: 4,
 };
 
-export function AddPost({postt = {}, userId, onCreated}) {
+export function AddPost({postSet = {}, userId, onCreated}) {
 
-  const [post, setPost] = useState({title: postt.title ?? '', content: postt.content ?? ""})
+  const [post, setPost] = useState({title: postSet.title ?? '', content: postSet.content ?? ""})
   const [open, setOpen] = React.useState(false);
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
@@ -31,8 +31,10 @@ async  function handlePost(e){
         const newPost = await createPost({
             title: post.title,
             content: post.content,
-            authorId:   userId  
+            authorId:   userId ,
+           
         })
+        console.log(newPost)
         onCreated(newPost)
         setPost({title:'', content: ''})
         handleClose()

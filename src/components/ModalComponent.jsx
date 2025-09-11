@@ -39,7 +39,13 @@ export function ModalComponent({ posts }) {
               <ul>
                 {posts.map((p) => (
                   <li key={p.id}>
-                    <strong>{p.title}</strong>: {p.content || 'Sem conteúdo'}
+                    <strong>{p.title}</strong>: {p.content || 'Sem conteúdo'}  <small>
+                       Publicado em:{" "}
+                      {new Date(p.createdAt).toLocaleString("pt-BR", {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                  </small>
                   </li>
                 ))}
               </ul>
