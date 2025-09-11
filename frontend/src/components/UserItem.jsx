@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { ModalComponent } from "./ModalComponent";
 import { AddPost } from "./AddPosts";
+<<<<<<< HEAD
 import { listarPosts, updatePost, deletePost } from "../services/post";
+=======
+import { listarPost , deletePost} from "../services/post";
+>>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
 
 export default function UserItem({ user, onUpdate, onDelete,  busy }) {
   const [editing, setEditing] = useState(false);
@@ -75,6 +79,18 @@ export default function UserItem({ user, onUpdate, onDelete,  busy }) {
   function handlePostCreated(newPost) {
     setPosts((prev) => [...prev, newPost]);
   }
+function updatedPost(post) {
+  setPosts((prev) => prev.map((p) => (p.id === post.id ? post : p)));
+}
+async function handleDeletePost(id){
+  if(!confirm('excluir esse post?')) return
+  try{
+    await deletePost(id)
+    setPosts((prev) => prev.filter((p) => p.id != id))
+  }catch(error){
+    alert(error)
+  }
+}
 
   return (
     <li
@@ -111,7 +127,11 @@ export default function UserItem({ user, onUpdate, onDelete,  busy }) {
             </button>
 
             {/* Modal mostrando os posts do usuário */}
+<<<<<<< HEAD
             <ModalComponent onUpdate={handleUpdatePost} onDelete={handleDeletePost} posts={posts} />
+=======
+            <ModalComponent posts={posts} onUpdatePost={updatedPost} onDelete={handleDeletePost}/>
+>>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
 
             {/* Componente para adicionar post */}
             <AddPost userId={user.id} onCreated={handlePostCreated} />
