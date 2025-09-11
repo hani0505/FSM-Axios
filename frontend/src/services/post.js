@@ -1,6 +1,6 @@
 import {api} from '../api'
 
-export async function listarPost() {
+export async function listarPosts() {
     const {data} = await api.get('/posts')
     return data
 }
@@ -9,12 +9,11 @@ export async function createPost(payload) {
     return data
     
 }
-export async function patchPost(id, payload) {
-  const { data } = await api.patch(`/posts/${id}`, payload);
-  return data;
+export async function updatePost(id,payload) {
+    const { data } = await api.patch(`/posts/${id}`, payload)
+    return data
 }
-
 export async function deletePost(id){
-  const { data } = await api.delete(`/posts/${id}`);
-  return data;
+    const {data} = await api.delete(`/posts/${id}`)
+    return data
 }

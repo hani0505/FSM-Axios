@@ -3,8 +3,11 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import Modal from "@mui/material/Modal";
+<<<<<<< HEAD
+=======
 import TextField from "@mui/material/TextField";
 import { patchPost } from "../services/post"; // certifique-se que services/post exporte exatamente `patchPost`
+>>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
 
 const style = {
   position: "absolute",
@@ -18,12 +21,20 @@ const style = {
   p: 4,
 };
 
+<<<<<<< HEAD
+export function ModalComponent({ onUpdate, onDelete, posts }) {
+=======
 export function ModalComponent({ posts = [], onUpdatePost , onDelete}) {
+>>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
   const [open, setOpen] = React.useState(false);
   const [editingId, setEditingId] = React.useState(null);
   const [newContent, setNewContent] = React.useState("");
 
   const handleOpen = () => setOpen(true);
+<<<<<<< HEAD
+  const handleClose = () => setOpen(false);
+  const patch = {};
+=======
   const handleClose = () => {
     setOpen(false);
     setEditingId(null);
@@ -43,6 +54,7 @@ export function ModalComponent({ posts = [], onUpdatePost , onDelete}) {
       alert("Erro ao salvar post: " + (err?.message || err));
     }
   }
+>>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
 
   return (
     <div>
@@ -57,6 +69,29 @@ export function ModalComponent({ posts = [], onUpdatePost , onDelete}) {
           <Typography id="posts-modal-title" variant="h6" component="h2">
             Posts do usuário
           </Typography>
+<<<<<<< HEAD
+          <Box sx={{ my: 2 }}>
+            {posts && posts.length > 0 ? (
+              <ul>
+                {posts.map((p) => (
+                  <li key={p.id}>
+                    <strong>{p.title}</strong>: {p.content || "Sem conteúdo"}
+                      <Box>
+                      <Button onClick={() => onUpdate(p.id, patch)}>
+                        Editar Post
+                      </Button>
+                      <Button onClick={() => onDelete(p.id)}>
+                        Excluir Post
+                      </Button>
+                    </Box>   
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Typography>Nenhum post ainda.</Typography>
+            )}
+          </Box>
+=======
 
           {posts && posts.length > 0 ? (
             <ul style={{ paddingLeft: 16 }}>
@@ -132,6 +167,7 @@ export function ModalComponent({ posts = [], onUpdatePost , onDelete}) {
           ) : (
             <Typography id="posts-modal-desc">Nenhum post ainda.</Typography>
           )}
+>>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
         </Box>
       </Modal>
     </div>
