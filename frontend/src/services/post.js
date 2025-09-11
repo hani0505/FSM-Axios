@@ -9,11 +9,12 @@ export async function createPost(payload) {
     return data
     
 }
-export async function pacth(id,payload) {
-    const { data } = await api.patch(`/posts/${id}`, payload)
-    return data
+export async function patchPost(id, payload) {
+  const { data } = await api.patch(`/posts/${id}`, payload);
+  return data;
 }
+
 export async function deletePost(id){
-    const {data} = await api.delete(`/posts/:${id}`)
-    return data
+  const { data } = await api.delete(`/posts/${id}`);
+  return data;
 }
