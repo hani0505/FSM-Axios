@@ -4,12 +4,20 @@ import UserForm from "./UserForm";
 import UsersList from "./UsersList";
 import { LastUser } from "./LastUser";
 import {SearchPosts} from './searchPost'
+import { countUser, countPost } from "../services/post";
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null); // controla salvar/excluir por item
   const [error, setError] = useState("");
+  const [totals, setTotals] = useState({
+    users: 0,
+    posts: 0
+  })
+
+
+
 
   async function load() {
     setLoading(true);
@@ -25,6 +33,21 @@ export default function UsersPage() {
   }
 
   useEffect(() => {
+    
+    async function fechTotal() {
+      try{
+        const userCount = await countUser()
+        const postCount = await countPost()
+   
+        setTotals({
+        users: userCount,
+        posts: postCount
+        })
+      }catch(err){
+        console.error("erro ao buscar", err)
+      }
+    }
+    fechTotal()
     load();
   }, []);
 
@@ -102,18 +125,22 @@ export default function UsersPage() {
             onUpdate={handleUpdate}
             onDelete={handleDelete}
             busyId={busyId}
+           
           />
         )}
       </section>
 
-      <div style={{ marginTop: 24 }}>
-        <button onClick={load} disabled={loading}>Recarregar</button>
-      </div>
+
       <section>
-       <p>total de usuários: </p>
-       <p>total de posts: </p>
+
+        {/* recente */}
+       <p>total de usuários: {totals.users} </p>
+       <p>total de posts: {totals.posts} </p>
       </section>
        <LastUser/>
+        <div style={{ marginTop: 24 }}>
+        <button onClick={load} disabled={loading}>Recarregar</button>
+      </div>
     </main>
      
   );

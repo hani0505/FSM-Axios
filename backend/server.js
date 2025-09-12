@@ -5,7 +5,7 @@ const { PrismaClient } = require("@prisma/client");
 const app = express();
 const prisma = new PrismaClient();
 
-app.use(cors({ origin: "http://localhost:5173" })); // CÓDIGO NOVO APONTA o nosso front
+app.use(cors()); // CÓDIGO NOVO APONTA o nosso front
 app.use(express.json());
 
 const PORT = 3000;
@@ -39,6 +39,58 @@ app.get("/users", async (req, res) => {
     res.status(500).json({ error: "Erro ao buscar usuários" });
   }
 });
+//total de users
+app.get("/users/count", async (req, res) => {
+  try {
+    const users = await prisma.user.findMany({
+      orderBy: {
+        id: "asc",
+      },
+    });
+
+    const countUsers = users.length;
+    return res.status(200).json({
+      qntd_users: countUsers,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+//users mais recentes
+app.get("/users/recent", async (req, res) => {
+  try {
+    const { limit } = req.query;
+    const take = limit? Number(limit) : 5
+    const recentUsers = await prisma.user.findMany({
+      orderBy: {
+        id: "desc",
+      },
+      take,
+    });
+    return res.status(200).json(recentUsers);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+//user com mais posts
+app.get("/users/stats/top-user", async(req, res) => {
+  try {
+    const users = await prisma.user.findMany({
+    include: {
+      posts: true
+    }
+  })
+
+  const sortUsers = users.sort((a,b) => b.posts.length - a.posts.length)
+  const topUser = sortUsers[0]
+
+  return res.status(200).json(topUser)
+  } catch (error) {
+    return res.status(500).json({error: error.message})
+  }
+})
 
 app.get("/users/:id", async (req, res) => {
   try {
@@ -59,6 +111,30 @@ app.get("/users/:id", async (req, res) => {
     res
       .status(error.status || 500)
       .json({ error: error.message || "Erro ao buscar usuário" });
+  }
+});
+//resumo do usuario
+app.get("/users/:id/summary", async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    const user = await prisma.user.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        posts: true,
+      },
+    });
+
+     if (!user) return res.status(404).json({ error: "Usuário não encontrado" });
+
+    const countPosts = user.posts.length;
+    return res.status(200).json({
+      ...user,
+      qntd_posts: countPosts,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
 });
 
@@ -115,14 +191,94 @@ app.delete("/users/:id", async (req, res) => {
 app.get("/posts", async (req, res) => {
   try {
     const posts = await prisma.post.findMany({
-       orderBy: { id: "asc" },
-       include: {
-        author: true
-       } 
-      });
+      orderBy: { id: "asc" },
+      include: {
+        author: true,
+      },
+    });
     res.json(posts);
   } catch {
     res.status(500).json({ error: "Erro ao buscar posts" });
+  }
+});
+
+//pega o total de post
+app.get("/posts/count", async (req, res) => {
+  try {
+    const posts = await prisma.post.findMany({
+      orderBy: {
+        id: "asc",
+      },
+    });
+
+    const countPosts = posts.length;
+    return res.status(200).json({
+      qntd_posts: countPosts,
+    });
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+//posts recentes
+app.get("/posts/recent", async (req, res) => {
+  try {
+    const { limit } = req.query;
+    const recentPosts = await prisma.post.findMany({
+      orderBy: {
+        id: "desc",
+      },
+      take: Number(limit),
+    });
+    return res.status(200).json(recentPosts);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
+//pesquisar post por titulo ou conteudo
+app.get("/posts/search", async(req, res) => {
+  const {q} = req.query
+  const posts = await prisma.post.findMany({
+    where: {
+      OR: [
+        {
+          title: {
+            contains: q
+          }
+        },
+        {
+          content: {
+            contains: q
+          }
+        }
+      ]
+    }
+  })
+
+  return res.status(200).json(posts)
+})
+
+//dados do autor
+app.get("/posts/:id/author", async (req, res) => {
+  try {
+    const id = parseId(req.params.id);
+    const post = await prisma.post.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        author: true,
+      },
+    });
+
+    if(!post) {
+      return res.status(404).json({message: "Post não encontrado"})
+    }
+
+    return res.status(200).json(post);
+  } catch (error) {
+    return res.status(500).json({ error: error.message });
   }
 });
 
@@ -131,11 +287,11 @@ app.get("/posts/:id", async (req, res) => {
     const id = parseId(req.params.id);
     const post = await prisma.post.findUnique({
       where: {
-        id
+        id,
       },
       include: {
-        author: true
-      }
+        author: true,
+      },
     });
     if (!post) return res.status(404).json({ error: "Post não encontrado" });
     res.json(post);

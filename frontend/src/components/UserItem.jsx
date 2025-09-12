@@ -3,6 +3,7 @@ import { ModalComponent } from "./ModalComponent";
 import { AddPost } from "./AddPosts";
 import { listarPost , deletePost} from "../services/post";
 import { ShowData } from "./ShowData";
+import { LastUser } from "./LastUser";
 
 export default function UserItem({ user, onUpdate, onDelete, busy }) {
   const [editing, setEditing] = useState(false);
@@ -91,6 +92,7 @@ async function handleDeletePost(id){
 
             {/* Componente para adicionar post */}
             <AddPost userId={user.id} onCreated={handlePostCreated} />
+            
             <ShowData></ShowData>
             <></>
           </div>
