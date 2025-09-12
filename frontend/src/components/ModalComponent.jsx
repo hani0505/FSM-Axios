@@ -3,11 +3,8 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import Modal from "@mui/material/Modal";
-<<<<<<< HEAD
-=======
 import TextField from "@mui/material/TextField";
 import { patchPost } from "../services/post"; // certifique-se que services/post exporte exatamente `patchPost`
->>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
 
 const style = {
   position: "absolute",

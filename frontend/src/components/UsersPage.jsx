@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { listUsers, createUser, updateUser, deleteUser } from "../services/users";
 import UserForm from "./UserForm";
 import UsersList from "./UsersList";
+import { LastUser } from "./LastUser";
+import {SearchPosts} from './searchPost'
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -73,19 +75,24 @@ export default function UsersPage() {
       <p style={{ marginTop: 0, color: "#666" }}>
         Camadas: <code>Componentes → services/users.js → api.js (Axios)</code>
       </p>
-
+      
       <section style={{ margin: "24px 0", padding: 16, border: "1px solid #eee", borderRadius: 12 }}>
         <h2 style={{ marginTop: 0 }}>Criar novo usuário</h2>
         <UserForm onSubmit={handleCreate} />
+       
       </section>
+
+       <SearchPosts/>
 
       {error && (
         <div style={{ margin: "12px 0", padding: 12, background: "#ffe9e9", border: "1px solid #ffcccc", borderRadius: 8 }}>
           <strong>Erro:</strong> {error}
         </div>
       )}
+       
 
       <section style={{ marginTop: 24 }}>
+       
         <h2 style={{ marginTop: 0 }}>Lista de usuários</h2>
         {loading ? (
           <p>Carregando...</p>
@@ -104,6 +111,12 @@ export default function UsersPage() {
       <div style={{ marginTop: 24 }}>
         <button onClick={load} disabled={loading}>Recarregar</button>
       </div>
+      <section>
+       <p>total de usuários: </p>
+       <p>total de posts: </p>
+      </section>
+       <LastUser/>
     </main>
+     
   );
 }

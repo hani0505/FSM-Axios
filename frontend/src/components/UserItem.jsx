@@ -5,7 +5,11 @@ import { AddPost } from "./AddPosts";
 import { listarPosts, updatePost, deletePost } from "../services/post";
 =======
 import { listarPost , deletePost} from "../services/post";
+<<<<<<< HEAD
 >>>>>>> 8bf3cf9677bb3bd3cca5586cf0ae2ba6e1f8a04b
+=======
+import { ShowData } from "./ShowData";
+>>>>>>> fe0ffd8a98da210c0cc60acf077f69dc798ff50e
 
 export default function UserItem({ user, onUpdate, onDelete,  busy }) {
   const [editing, setEditing] = useState(false);
@@ -135,6 +139,8 @@ async function handleDeletePost(id){
 
             {/* Componente para adicionar post */}
             <AddPost userId={user.id} onCreated={handlePostCreated} />
+            <ShowData></ShowData>
+            <></>
           </div>
         </>
       ) : (
