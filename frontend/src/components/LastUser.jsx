@@ -49,9 +49,7 @@ export function LastUser(){
                 </ul>
             </div>
             <div>
-            <h2>resumo dos usuários</h2>
-                <p>dado ficticio</p>
-                <p>dado ficticio</p>
+           
             </div>
                         <div>
             <h2>Usuários com mais posts</h2>

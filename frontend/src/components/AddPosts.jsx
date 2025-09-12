@@ -6,6 +6,7 @@ import Modal from '@mui/material/Modal';
 import {useState} from 'react'
 import {createPost} from '../services/post'
 
+
 const style = {
   position: 'absolute',
   top: '50%',

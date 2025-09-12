@@ -3,7 +3,7 @@ import { ModalComponent } from "./ModalComponent";
 import { AddPost } from "./AddPosts";
 import { listarPost , deletePost} from "../services/post";
 import { ShowData } from "./ShowData";
-import { LastUser } from "./LastUser";
+
 
 export default function UserItem({ user, onUpdate, onDelete, busy }) {
   const [editing, setEditing] = useState(false);
@@ -11,7 +11,8 @@ export default function UserItem({ user, onUpdate, onDelete, busy }) {
     name: user.name ?? "",
     email: user.email ?? "",
   });
-  const [posts, setPosts] = useState([]); // sempre inicializa vazio
+  const [posts, setPosts] = useState([]);// sempre inicializa vazio
+  
 
   // carregar posts do usuário ao montar
   useEffect(() => {
@@ -20,6 +21,7 @@ export default function UserItem({ user, onUpdate, onDelete, busy }) {
         const data = await listarPost(); // busca todos os posts
         const userPosts = data.filter((p) => p.authorId === user.id); // filtra só desse user
         setPosts(userPosts);
+        
       } catch (err) {
         console.error("Erro ao carregar posts:", err);
       }
@@ -59,6 +61,8 @@ async function handleDeletePost(id){
 }
 
   return (
+    <>
+    
     <li
       style={{
         border: "1px solid #eee",
@@ -93,7 +97,7 @@ async function handleDeletePost(id){
             {/* Componente para adicionar post */}
             <AddPost userId={user.id} onCreated={handlePostCreated} />
             
-            <ShowData></ShowData>
+            <ShowData userId={user.id}></ShowData>
             <></>
           </div>
         </>
@@ -133,5 +137,5 @@ async function handleDeletePost(id){
         </>
       )}
     </li>
-  );
+ </> );
 }

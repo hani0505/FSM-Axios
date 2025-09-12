@@ -38,8 +38,8 @@ export async function topUser(){
   const {data} = await api.get('/users/stats/top-user')
   return data
 }
-export async function summary(){
-  const {data} = await api.get("/users/:id/summary")
+export async function summary(userId){
+  const {data} = await api.get(`/users/${userId}/summary`)
   return data
 }
 export async function dataAuthor(){
@@ -47,9 +47,9 @@ export async function dataAuthor(){
   return data
 }
 
-export async function searchPost(){
-  const {data} = await api.get("/posts/search")
-  return data
+export async function searchPost(query) {
+  const { data } = await api.get(`/posts/search?q=${encodeURIComponent(query)}`);
+  return data;
 }
 export async function recentPost(limit = 5){
   const { data } = await api.get(`/posts/recent?limit=${limit}`)

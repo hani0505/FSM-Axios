@@ -3,8 +3,9 @@ import { listUsers, createUser, updateUser, deleteUser } from "../services/users
 import UserForm from "./UserForm";
 import UsersList from "./UsersList";
 import { LastUser } from "./LastUser";
-import {SearchPosts} from './searchPost'
+
 import { countUser, countPost } from "../services/post";
+import { Procurar } from "./search";
 
 export default function UsersPage() {
   const [users, setUsers] = useState([]);
@@ -103,7 +104,7 @@ export default function UsersPage() {
        
       </section>
 
-       <SearchPosts/>
+       
 
       {error && (
         <div style={{ margin: "12px 0", padding: 12, background: "#ffe9e9", border: "1px solid #ffcccc", borderRadius: 8 }}>
@@ -111,6 +112,7 @@ export default function UsersPage() {
         </div>
       )}
        
+       <Procurar></Procurar>
 
       <section style={{ marginTop: 24 }}>
        
