@@ -1,77 +1,59 @@
-import { useEffect, useState } from "react";
-import { listUsers, createUser, updateUser, deleteUser } from "../services/users";
+// UsersPage.js
+import { useEffect, useState, useContext } from "react";
+import { createUser, updateUser, deleteUser } from "../services/users";
 import UserForm from "./UserForm";
 import UsersList from "./UsersList";
 import { LastUser } from "./LastUser";
-
-import { countUser, countPost } from "../services/post";
+import { UserContext } from '../context/userContext';
+import { countUser } from "../services/post"; // Mantenha apenas countUser
 import { Procurar } from "./search";
 
 export default function UsersPage() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState(null); // controla salvar/excluir por item
-  const [error, setError] = useState("");
-  const [totals, setTotals] = useState({
-    users: 0,
-    posts: 0
-  })
+  const { users, posts, loading, error, addUser, updateUserContext, deleteUserContext, refreshData } = useContext(UserContext);
+  const [busyId, setBusyId] = useState(null);
+  const [pageError, setPageError] = useState("");
+  const [userCount, setUserCount] = useState(0);
 
-
-
-
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await listUsers();
-      setUsers(data);
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  }
+  // Calcular totais baseado no contexto (atualiza automaticamente)
+  const totals = {
+    users: users.length, // Agora vem do contexto
+    posts: posts.length  // Agora vem do contexto
+  };
 
   useEffect(() => {
-    
-    async function fechTotal() {
-      try{
-        const userCount = await countUser()
-        const postCount = await countPost()
-   
-        setTotals({
-        users: userCount,
-        posts: postCount
-        })
-      }catch(err){
-        console.error("erro ao buscar", err)
+    async function fetchUserCount() {
+      try {
+        const count = await countUser();
+        setUserCount(count);
+      } catch (err) {
+        console.error("erro ao buscar total de usuários", err);
+        // Se der erro, usa o length do contexto como fallback
+        setUserCount(users.length);
       }
     }
-    fechTotal()
-    load();
-  }, []);
+    fetchUserCount();
+  }, [users.length]); // Recarregar quando o número de usuários mudar
 
   async function handleCreate(form) {
-    setError("");
+    setPageError("");
     try {
       const user = await createUser(form);
-      setUsers((prev) => [...prev, user]);
-      return true; // para o form saber que deu certo e limpar
+      addUser(user);
+      return true;
     } catch (e) {
-      setError(e.message);
+      setPageError(e.message);
       return false;
     }
   }
 
   async function handleUpdate(id, patch) {
     setBusyId(id);
-    setError("");
+    setPageError("");
     try {
       const updated = await updateUser(id, patch);
-      setUsers((prev) => prev.map((u) => (u.id === id ? updated : u)));
+      updateUserContext(id, updated);
     } catch (e) {
-      setError(e.message);
+      setPageError(e.message);
     } finally {
       setBusyId(null);
     }
@@ -80,14 +62,25 @@ export default function UsersPage() {
   async function handleDelete(id) {
     if (!confirm("Excluir este usuário?")) return;
     setBusyId(id);
-    setError("");
+    setPageError("");
     try {
       await deleteUser(id);
-      setUsers((prev) => prev.filter((u) => u.id !== id));
+      deleteUserContext(id);
     } catch (e) {
-      setError(e.message);
+      setPageError(e.message);
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleReload() {
+    try {
+      await refreshData();
+      // Atualizar contagem de usuários do servidor
+      const count = await countUser();
+      setUserCount(count);
+    } catch (err) {
+      console.error("Erro ao recarregar:", err);
     }
   }
 
@@ -101,21 +94,17 @@ export default function UsersPage() {
       <section style={{ margin: "24px 0", padding: 16, border: "1px solid #eee", borderRadius: 12 }}>
         <h2 style={{ marginTop: 0 }}>Criar novo usuário</h2>
         <UserForm onSubmit={handleCreate} />
-       
       </section>
 
-       
-
-      {error && (
+      {(error || pageError) && (
         <div style={{ margin: "12px 0", padding: 12, background: "#ffe9e9", border: "1px solid #ffcccc", borderRadius: 8 }}>
-          <strong>Erro:</strong> {error}
+          <strong>Erro:</strong> {error || pageError}
         </div>
       )}
        
-       <Procurar></Procurar>
+      <Procurar />
 
       <section style={{ marginTop: 24 }}>
-       
         <h2 style={{ marginTop: 0 }}>Lista de usuários</h2>
         {loading ? (
           <p>Carregando...</p>
@@ -127,23 +116,23 @@ export default function UsersPage() {
             onUpdate={handleUpdate}
             onDelete={handleDelete}
             busyId={busyId}
-           
           />
         )}
       </section>
 
-
       <section>
-
-        {/* recente */}
-       <p>total de usuários: {totals.users} </p>
-       <p>total de posts: {totals.posts} </p>
+        <p>Total de usuários: {userCount} </p>
+        
+        <p>Total de posts: {totals.posts}</p>
       </section>
-       <LastUser/>
-        <div style={{ marginTop: 24 }}>
-        <button onClick={load} disabled={loading}>Recarregar</button>
+      
+      <LastUser/>
+      
+      <div style={{ marginTop: 24 }}>
+        <button onClick={handleReload} disabled={loading}>
+          {loading ? "Carregando..." : "Recarregar"}
+        </button>
       </div>
     </main>
-     
   );
 }

@@ -1,33 +1,22 @@
-import { useState, useEffect } from "react";
+import { useState, useContext } from "react";
 import { ModalComponent } from "./ModalComponent";
 import { AddPost } from "./AddPosts";
-import { listarPost , deletePost} from "../services/post";
+import { deletePost } from "../services/post";
 import { ShowData } from "./ShowData";
-
+import { UserContext } from "../context/userContext"; // Importar o contexto
 
 export default function UserItem({ user, onUpdate, onDelete, busy }) {
+  const { posts, addPost, updatePostContext, deletePostContext } = useContext(UserContext);
   const [editing, setEditing] = useState(false);
   const [edit, setEdit] = useState({
     name: user.name ?? "",
     email: user.email ?? "",
   });
-  const [posts, setPosts] = useState([]);// sempre inicializa vazio
   
+  // Filtrar posts do usuário atual a partir do contexto
+  const userPosts = posts.filter((p) => p.authorId === user.id);
 
-  // carregar posts do usuário ao montar
-  useEffect(() => {
-    async function loadPosts() {
-      try {
-        const data = await listarPost(); // busca todos os posts
-        const userPosts = data.filter((p) => p.authorId === user.id); // filtra só desse user
-        setPosts(userPosts);
-        
-      } catch (err) {
-        console.error("Erro ao carregar posts:", err);
-      }
-    }
-    loadPosts();
-  }, [user.id]);
+  // Remover o useEffect de carregamento de posts pois agora vem do contexto
 
   function cancel() {
     setEditing(false);
@@ -43,26 +32,26 @@ export default function UserItem({ user, onUpdate, onDelete, busy }) {
     setEditing(false);
   }
 
-  // adiciona novo post no estado local
+  // Adiciona novo post usando a função do contexto
   function handlePostCreated(newPost) {
-    setPosts((prev) => [...prev, newPost]);
+    addPost(newPost); // Agora usa a função do contexto
   }
-function updatedPost(post) {
-  setPosts((prev) => prev.map((p) => (p.id === post.id ? post : p)));
-}
-async function handleDeletePost(id){
-  if(!confirm('excluir esse post?')) return
-  try{
-    await deletePost(id)
-    setPosts((prev) => prev.filter((p) => p.id != id))
-  }catch(error){
-    alert(error)
+
+  function updatedPost(post) {
+    updatePostContext(post.id, post); // Usa a função do contexto
   }
-}
+
+  async function handleDeletePost(id) {
+    if (!confirm('Excluir esse post?')) return;
+    try {
+      await deletePost(id);
+      deletePostContext(id); // Usa a função do contexto
+    } catch (error) {
+      alert(error);
+    }
+  }
 
   return (
-    <>
-    
     <li
       style={{
         border: "1px solid #eee",
@@ -92,13 +81,16 @@ async function handleDeletePost(id){
             </button>
 
             {/* Modal mostrando os posts do usuário */}
-            <ModalComponent posts={posts} onUpdatePost={updatedPost} onDelete={handleDeletePost}/>
+            <ModalComponent 
+              posts={userPosts} 
+              onUpdatePost={updatedPost} 
+              onDelete={handleDeletePost}
+            />
 
             {/* Componente para adicionar post */}
             <AddPost userId={user.id} onCreated={handlePostCreated} />
             
-            <ShowData userId={user.id}></ShowData>
-            <></>
+            <ShowData userId={user.id} />
           </div>
         </>
       ) : (
@@ -137,5 +129,5 @@ async function handleDeletePost(id){
         </>
       )}
     </li>
- </> );
+  );
 }

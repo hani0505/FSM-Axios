@@ -1,6 +1,11 @@
-// src/App.jsx
+// App.js
 import UsersPage from "./components/UsersPage";
+import { UserProvider } from './context/userContext';
 
 export default function App() {
-  return <UsersPage />;
+  return (
+    <UserProvider>
+      <UsersPage />
+    </UserProvider>
+  );
 }

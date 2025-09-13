@@ -1,66 +1,91 @@
-import {useState ,useEffect } from "react"
-import {topUser,UserRecents,recentPost} from '../services/post'
+// LastUser.js
+import { useContext, useEffect, useState } from "react";
+import { UserContext } from "../context/userContext";
 
+export function LastUser() {
+  const { users, posts } = useContext(UserContext);
+  const [lastUsers, setLastUsers] = useState([]);
+  const [lastPosts, setLastPosts] = useState([]);
+  const [topUser, setTopUser] = useState({});
 
-export function LastUser(){
+  // Atualizar sempre que users ou posts mudarem
+  useEffect(() => {
+    console.log("LastUser detectou mudança nos dados"); // Para debug
+    
+    const userArray = Array.isArray(users) ? users : [];
+    const postArray = Array.isArray(posts) ? posts : [];
 
-    const [lastUser, setLastUser] = useState([])
-    const [lastpost, setLastpost] = useState([])
-    const [topUuser, setTopUuser] = useState({})
+    // Últimos 5 usuários (mais recentes primeiro)
+    const latestUsers = [...userArray]
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+      .slice(0, 5);
 
-    useEffect(() => {
-        async function lastName() {
-        try{
-            const usuarios = await UserRecents(5)
-            const post = await recentPost(5)
-            const top = await topUser()
+    // Últimos 5 posts (mais recentes primeiro)
+    const latestPosts = [...postArray]
+      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+      .slice(0, 5);
 
+    // Usuário com mais posts
+    const userWithMostPosts = userArray.reduce((prev, curr) => {
+      const userPosts = postArray.filter(p => p.authorId === curr.id);
+      const prevPosts = postArray.filter(p => p.authorId === prev.id);
+      
+      return userPosts.length > prevPosts.length ? curr : prev;
+    }, {});
 
+    setLastUsers(latestUsers);
+    setLastPosts(latestPosts);
+    setTopUser(userWithMostPosts);
+  }, [users, posts]); // Recarregar quando users ou posts mudarem
 
-            setTopUuser(top)
-            setLastUser(usuarios)
-            setLastpost(post)
-        }catch(err){
-            console.log(err)
-        }
-        }
-        lastName()
-    }, [])
-    return(
-        <div style={{ display: "grid", gap: 8, gridTemplateColumns: "1fr 1fr auto" }}>
-            <div>
-                <h2>
-                últimos usuários
-                </h2>
-                <ul>
-                {lastUser.map((u) => (
-                <li key={u.id}>{u.name} ({u.email})</li>
-                ))}
-
-                </ul>
-
-            </div>
-            <div> 
-                <h2>últimos posts</h2>
-                <ul>
-                {lastpost.map((u) => (
-                    <li key={u.id}>{u.title}</li>
-                ))}
-                </ul>
-            </div>
-            <div>
-           
-            </div>
-                        <div>
-            <h2>Usuários com mais posts</h2>
-            <ul>
-                {topUuser && topUuser.id ? (
-                    <li key={topUuser.id}>{topUuser.name} - {topUuser.posts?.length ?? 0}</li>
-                ): (
-                    <p>nenhum</p>
-                )}
-            </ul>
-            </div>
-        </div>
-    )
+  return (
+    <div style={{ 
+      display: "grid", 
+      gap: 16, 
+      gridTemplateColumns: "1fr 1fr 1fr",
+      marginTop: 20,
+      padding: 16,
+      border: "1px solid #ddd",
+      borderRadius: 8
+    }}>
+      <div>
+        <h3>Últimos usuários cadastrados</h3>
+        <ul style={{ paddingLeft: 20 }}>
+          {lastUsers.map(u => 
+            <li key={u.id} style={{ marginBottom: 8 }}>
+              <strong>{u.name}</strong><br />
+              <small>{u.email}</small>
+            </li>
+          )}
+        </ul>
+      </div>
+      
+      <div>
+        <h3>Últimos posts criados</h3>
+        <ul style={{ paddingLeft: 20 }}>
+          {lastPosts.map(p => 
+            <li key={p.id} style={{ marginBottom: 8 }}>
+              <strong>{p.title}</strong><br />
+              <small>por: {users.find(u => u.id === p.authorId)?.name || 'Desconhecido'}</small>
+            </li>
+          )}
+        </ul>
+      </div>
+      
+      <div>
+        <h3>Usuário mais ativo</h3>
+        {topUser.id ? (
+          <div>
+            <strong>{topUser.name}</strong><br />
+            <small>{topUser.email}</small><br />
+            <span>
+              Posts: {posts.filter(p => p.authorId === topUser.id).length}
+            </span>
+          </div>
+        ) : (
+          <p>Nenhum usuário com posts</p>
+        )}
+      </div>
+    </div>
+  );
 }
